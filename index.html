@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Invitación Carnaval Yaye 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #fff3cd, #ffeaa7);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            padding: 10px;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        h1 {
+            margin: 15px 0 20px 0;
+            color: #d68910;
+            text-align: center;
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .flip-container {
+            perspective: 1200px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 350px;
+            height: 60vh;
+            max-height: 500px;
+            z-index: 5;
+        }
+
+        .flip-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .flip-card.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            background-size: cover !important;
+            background-position: center !important;
+        }
+
+        .flip-card-front {
+            background-image: url("1.jpg");
+            background-color: #f1c40f; 
+        }
+
+        .flip-card-back {
+            transform: rotateY(-180deg);
+            background-image: url("2.jpg");
+            background-color: #e67e22;
+        }
+
+        .music-control {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(145deg, #d68910, #b8860b);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-control.paused {
+            background: #666;
+        }
+
+        .instructions {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 20px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="music-control paused" id="musicBtn">▶️</button>
+    
+    <h1>🪅 ¡Toca para abrir! 🪅</h1>
+
+    <audio id="audioCueca" src="cueca.mp3" loop></audio>
+
+    <div class="flip-container" id="flipContainer">
+        <div class="flip-card" id="card">
+            <div class="flip-card-front"></div>
+            <div class="flip-card-back"></div>
+        </div>
+    </div>
+
+    <p class="instructions">
+        👆 Abre la invitación<br>
+        ¡Disfruta el Carnaval!
+    </p>
+
+    <script>
+        const audio = document.getElementById('audioCueca');
+        const musicBtn = document.getElementById('musicBtn');
+        const card = document.getElementById('card');
+        const flipContainer = document.getElementById('flipContainer');
+        
+        let isPlaying = false;
+        let isFlipped = false;
+
+        // Función para el efecto de Confeti
+        function lanzarConfeti() {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff0000', '#ffd700', '#00ff00', '#ff00ff']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff0000', '#ffd700', '#00ff00', '#ff00ff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function playMusic() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    updateUI();
+                }).catch(err => console.log("Audio esperando interacción..."));
+            }
+        }
+
+        function updateUI() {
+            musicBtn.textContent = isPlaying ? '⏸️' : '▶️';
+            musicBtn.classList.toggle('paused', !isPlaying);
+        }
+
+        function handleInteraction() {
+            isFlipped = !isFlipped;
+            card.classList.toggle('flipped');
+
+            // Iniciar música
+            playMusic();
+
+            // Lanzar confeti solo cuando se abre (cuando pasa a estar volteada)
+            if (isFlipped) {
+                lanzarConfeti();
+            }
+
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+
+        // Botón de música independiente
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (audio.paused) {
+                audio.play();
+                isPlaying = true;
+            } else {
+                audio.pause();
+                isPlaying = false;
+            }
+            updateUI();
+        });
+
+        // Evento principal en la tarjeta
+        flipContainer.addEventListener('click', handleInteraction);
+
+        // Pausa automática si sales de la pestaña
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                audio.pause();
+            } else if (isPlaying) {
+                audio.play();
+            }
+        });
+    </script>
+</body>
+</html>
